@@ -4,8 +4,7 @@ const revealItems = document.querySelectorAll(".reveal");
 const whatsappNumber = "27718630218";
 const defaultWhatsappMessage =
   "Hi FTAS, I would like to discuss an advisory enquiry.";
-const postsFeedPath = "posts.json";
-const siteUrl = "https://www.fintechadv.co.za";
+const postsFeedPath = "/posts.json";
 const skipIntroStorageKey = "ftasSkipIntro";
 const cookieConsentStorageKey = "ftasCookieConsent";
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -18,9 +17,9 @@ const isCompactNav = () =>
   navToggle &&
   window.getComputedStyle(navToggle).display !== "none";
 
-if (siteNav && !siteNav.querySelector('a[href="complaints.html"]')) {
+if (siteNav && !siteNav.querySelector('a[href$="complaints.html"]')) {
   const complaintsLink = document.createElement("a");
-  complaintsLink.href = "complaints.html";
+  complaintsLink.href = "/complaints.html";
   complaintsLink.textContent = "Complaints";
   siteNav.insertBefore(complaintsLink, siteNav.querySelector(".nav-cta"));
 }
@@ -127,7 +126,7 @@ const createSiteTransition = () => {
   transition.setAttribute("aria-hidden", "true");
   transition.innerHTML = `
     <div class="site-transition__mark">
-      <img src="assets/fsa-logo.webp" alt="" width="346" height="378" />
+      <img src="/assets/fsa-logo.webp" alt="" width="346" height="378" />
     </div>
     <span class="site-transition__line"></span>
   `;
@@ -252,75 +251,8 @@ const runSiteTransition = () => {
   document.addEventListener("click", handleInternalLinkActivation);
 };
 
-const formatPostDate = (value) => {
-  if (!value) {
-    return "";
-  }
-
-  return new Intl.DateTimeFormat("en-ZA", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(value));
-};
-
-const getPosts = async () => {
-  const response = await fetch(postsFeedPath, { cache: "no-store" });
-  if (!response.ok) {
-    throw new Error("Unable to load posts");
-  }
-
-  const posts = await response.json();
-  return posts.sort((a, b) => new Date(b.date) - new Date(a.date));
-};
-
-const renderInsightsPage = async () => {
-  const postsList = document.querySelector("[data-posts-list]");
-  if (!postsList) {
-    return;
-  }
-
-  try {
-    const posts = await getPosts();
-    const [featuredPost, ...remainingPosts] = posts;
-
-    postsList.replaceChildren();
-
-    const featured = document.createElement("article");
-    featured.className = "featured-post";
-    featured.innerHTML = `
-      <p class="post-meta">${featuredPost.type} / ${featuredPost.category}</p>
-      <h2>${featuredPost.title}</h2>
-      <p>${featuredPost.excerpt}</p>
-      <a href="post.html?slug=${featuredPost.slug}">Read insight</a>
-    `;
-
-    const list = document.createElement("div");
-    list.className = "post-list";
-
-    remainingPosts.forEach((post) => {
-      const article = document.createElement("article");
-      article.innerHTML = `
-        <p class="post-date">${post.type} / ${post.category} / ${formatPostDate(post.date)}</p>
-        <h3><a href="post.html?slug=${post.slug}">${post.title}</a></h3>
-        <p>${post.excerpt}</p>
-      `;
-      list.append(article);
-    });
-
-    postsList.append(featured, list);
-  } catch {
-    postsList.innerHTML = `
-      <article class="featured-post">
-        <p class="post-meta">Insights unavailable</p>
-        <h2>Insights could not be loaded.</h2>
-        <p>Please refresh the page or contact FTAS directly for advisory notes.</p>
-        <a href="contact.html">Contact FTAS</a>
-      </article>
-    `;
-  }
-};
-
+// Preserve existing /post?slug= and /post.html?slug= bookmarks. The destination
+// contains the complete article and its metadata in the initial HTML response.
 const renderPostPage = async () => {
   const postPage = document.querySelector("[data-post-page]");
   if (!postPage) {
@@ -335,70 +267,59 @@ const renderPostPage = async () => {
   const body = document.querySelector("[data-post-body]");
 
   try {
-    const posts = await getPosts();
+    const response = await fetch(postsFeedPath, { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error("Unable to load posts");
+    }
+    const posts = await response.json();
     const post = posts.find((item) => item.slug === slug);
 
-    if (!post) {
+    if (!post || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)) {
       throw new Error("Post not found");
     }
 
-    const postUrl = `${siteUrl}/post?slug=${post.slug}`;
-    const postTitle = `${post.title} | FTAS`;
-
-    document.title = "Financial Technology Advisory Services";
-    title.textContent = post.title;
-    meta.textContent = `${post.type} / ${post.category} / ${formatPostDate(post.date)}`;
-    excerpt.textContent = post.excerpt;
-    document.querySelector("[data-dynamic-description]")?.setAttribute("content", post.excerpt);
-    document.querySelector("[data-dynamic-canonical]")?.setAttribute("href", postUrl);
-    document.querySelector("[data-dynamic-og-title]")?.setAttribute("content", postTitle);
-    document.querySelector("[data-dynamic-og-description]")?.setAttribute("content", post.excerpt);
-    document.querySelector("[data-dynamic-og-url]")?.setAttribute("content", postUrl);
-    document.querySelector("[data-dynamic-twitter-title]")?.setAttribute("content", postTitle);
-    document.querySelector("[data-dynamic-twitter-description]")?.setAttribute("content", post.excerpt);
-
-    const articleSchema = document.createElement("script");
-    articleSchema.type = "application/ld+json";
-    articleSchema.textContent = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Article",
-      headline: post.title,
-      description: post.excerpt,
-      datePublished: post.date,
-      dateModified: post.date,
-      author: {
-        "@type": "Organization",
-        name: "Financial Technology Advisory Services",
-      },
-      publisher: {
-        "@type": "Organization",
-        name: "Financial Technology Advisory Services",
-        logo: {
-          "@type": "ImageObject",
-          url: `${siteUrl}/assets/fsa-logo.png`,
-        },
-      },
-      mainEntityOfPage: postUrl,
-      image: `${siteUrl}/assets/fintech-advisory-visual.png`,
-    });
-    document.head.append(articleSchema);
-
-    body.replaceChildren(
-      ...post.body.map((paragraph) => {
-        const element = document.createElement("p");
-        element.textContent = paragraph;
-        return element;
-      }),
-    );
+    window.location.replace(`/insights/${encodeURIComponent(post.slug)}`);
   } catch {
     title.textContent = "Insight not found.";
     meta.textContent = "Insights";
     excerpt.textContent = "The requested FTAS insight could not be loaded.";
     body.innerHTML = `
       <p>The article may have moved or the content feed may be unavailable.</p>
-      <p><a href="insights.html">Return to Insights</a></p>
+      <p><a href="/insights">Return to Insights</a></p>
     `;
   }
+};
+
+// Generated article pages supply their absolute canonical URL to this shared UI.
+const enableArticleSharing = () => {
+  document.querySelectorAll("[data-copy-article-link]").forEach((button) => {
+    const controls = button.closest("[data-article-sharing]");
+    const status = controls?.querySelector("[data-copy-status]");
+    const fallback = controls?.querySelector("[data-copy-fallback]");
+    const input = fallback?.querySelector("input");
+    const articleUrl = button.dataset.articleUrl;
+    if (!articleUrl || !status || !fallback || !input) {
+      return;
+    }
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      status.textContent = "";
+      try {
+        await navigator.clipboard.writeText(articleUrl);
+        fallback.hidden = true;
+        status.textContent = "Article link copied.";
+      } catch {
+        fallback.hidden = false;
+        input.focus();
+        input.select();
+        input.setSelectionRange(0, input.value.length);
+        status.textContent = "Automatic copying is unavailable. Copy the selected link below.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
 };
 
 const addSliderToPageHero = () => {
@@ -412,8 +333,8 @@ const addSliderToPageHero = () => {
   media.setAttribute("data-hero-slider", "");
   media.setAttribute("aria-hidden", "true");
   media.innerHTML = `
-    <img class="hero-slide is-active" src="assets/fintech-advisory-visual.webp" alt="" width="1774" height="887" />
-    <img class="hero-slide" src="assets/advisory-meeting.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async" />
+    <img class="hero-slide is-active" src="/assets/fintech-advisory-visual.webp" alt="" width="1774" height="887" />
+    <img class="hero-slide" src="/assets/advisory-meeting.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async" />
   `;
 
   const controls = document.createElement("div");
@@ -694,7 +615,7 @@ const createWhatsappWidget = () => {
     <div class="whatsapp-panel" id="whatsapp-panel" aria-hidden="true">
       <div class="whatsapp-header">
         <div class="whatsapp-avatar" aria-hidden="true">
-          <img src="assets/fsa-logo.webp" alt="" width="346" height="378" />
+          <img src="/assets/fsa-logo.webp" alt="" width="346" height="378" />
         </div>
         <div>
           <strong>FTAS Advisory</strong>
@@ -802,7 +723,7 @@ const createCookieConsent = () => {
       <p>
         We use essential cookies to keep this website working. With your permission,
         we may also use optional cookies to understand site usage and improve your experience.
-        <a href="terms.html#privacy-cookies">Learn more</a>
+        <a href="/terms.html#privacy-cookies">Learn more</a>
       </p>
     </div>
     <div class="cookie-consent__actions">
@@ -842,5 +763,5 @@ enableComplaintsForm();
 addSliderToPageHero();
 createHeroSlider();
 runSiteTransition();
-renderInsightsPage();
+enableArticleSharing();
 renderPostPage();

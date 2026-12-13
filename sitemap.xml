@@ -20,7 +20,7 @@
   </url>
   <url>
     <loc>https://www.fintechadv.co.za/insights</loc>
-    <lastmod>2026-07-20</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -49,25 +49,31 @@
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://www.fintechadv.co.za/post?slug=fintech-bank-partnerships-before-launch</loc>
+    <loc>https://www.fintechadv.co.za/insights/when-does-a-loan-repayment-count</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.fintechadv.co.za/insights/fintech-bank-partnerships-before-launch</loc>
     <lastmod>2026-06-01</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.fintechadv.co.za/post?slug=evidence-that-stands-up-to-oversight</loc>
+    <loc>https://www.fintechadv.co.za/insights/evidence-that-stands-up-to-oversight</loc>
     <lastmod>2026-05-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.fintechadv.co.za/post?slug=reducing-friction-between-compliance-and-delivery</loc>
+    <loc>https://www.fintechadv.co.za/insights/reducing-friction-between-compliance-and-delivery</loc>
     <lastmod>2026-05-08</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.fintechadv.co.za/post?slug=from-project-delivery-to-run-state-assurance</loc>
+    <loc>https://www.fintechadv.co.za/insights/from-project-delivery-to-run-state-assurance</loc>
     <lastmod>2026-04-24</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>

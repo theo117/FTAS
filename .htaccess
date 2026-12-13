@@ -13,6 +13,11 @@ AddDefaultCharset UTF-8
     RewriteCond %{HTTP_HOST} !^www\.fintechadv\.co\.za$ [NC]
     RewriteRule ^ https://www.fintechadv.co.za%{REQUEST_URI} [R=301,L]
 
+  # Keep /insights as the existing listing, and serve generated article HTML
+  # from a separate folder to avoid a directory redirect at /insights.
+  RewriteCond %{DOCUMENT_ROOT}/articles/$1.html -f
+  RewriteRule ^insights/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ articles/$1.html [L]
+
   # Serve extensionless public URLs such as /about from about.html.
   # Existing .html links remain valid for compatibility.
   RewriteCond %{REQUEST_FILENAME} !-d
