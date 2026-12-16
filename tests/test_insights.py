@@ -54,6 +54,20 @@ class InsightsTests(unittest.TestCase):
     def test_generated_outputs_are_current(self):
         build.build(check=True)
 
+    def test_shared_assets_have_current_cache_versions(self):
+        versions = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:12]
+                    for name in ("style.css", "script.js")}
+        for path in [*ROOT.glob("*.html"), *ROOT.glob("articles/*.html")]:
+            for tag, attrs in Document(path.read_text()).elements:
+                value = attrs.get("src") if tag == "script" else attrs.get("href") if tag == "link" else None
+                if not value:
+                    continue
+                url = urlparse(value)
+                name = url.path.lstrip("/")
+                if not url.netloc and name in versions:
+                    with self.subTest(file=path.name, asset=name):
+                        self.assertEqual(parse_qs(url.query), {"v": [versions[name]]})
+
     def test_approved_article_wording_and_reading_time(self):
         post = next(post for post in self.posts if post["slug"] == SLUG)
         contents = "\n\n".join([post["title"], *(block if isinstance(block, str) else block["text"] for block in post["body"])])

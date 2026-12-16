@@ -13,6 +13,10 @@ search engines and LinkedIn receive complete HTML without waiting for JavaScript
 Python 3.9+ is needed only on the developer's computer to generate these files.
 Production serves ordinary files and does not need Python or Node.
 
+The publishing script also versions the shared CSS and JavaScript URLs in all
+site HTML using their content hashes. Returning visitors therefore fetch updated
+assets after a manual upload. Rebuild after changing either shared file.
+
 1. Add an article object to `posts.json`. The loan repayment article is a complete
    example. Use these fields:
 
@@ -193,7 +197,7 @@ Files created:
 | `articles/evidence-that-stands-up-to-oversight.html` | Static version of an existing article |
 | `articles/reducing-friction-between-compliance-and-delivery.html` | Static version of an existing article |
 | `articles/from-project-delivery-to-run-state-assurance.html` | Static version of an existing article |
-| `tests/test_insights.py` | Eight content, SEO, link and validation regression checks |
+| `tests/test_insights.py` | Nine content, SEO, link, cache version and validation regression checks |
 | `tests/browser-insights.mjs` | Chrome browser regression checks and screenshots |
 | `tests/preview_apache.py` | Reproducible local Apache preview |
 
@@ -210,7 +214,7 @@ Files modified:
 | `sitemap.xml` | Add the new article and use static article canonical URLs |
 | `index.html`, `about.html`, `services.html`, `contact.html`, `complaints.html`, `post.html`, `paia.html`, `terms.html` | Add one official company link per existing footer |
 
-Validation completed locally: generation and freshness checks, all eight Python
+Validation completed locally: generation and freshness checks, all nine Python
 checks, JavaScript syntax checks, the complete Chrome regression suite, and an
 audit of local links/anchors across all 15 HTML files. The browser suite passed
 at four viewport sizes, with no console errors, uncaught exceptions, broken

@@ -3,6 +3,7 @@
 
 import argparse
 from datetime import date
+import hashlib
 from html import escape
 import json
 import math
@@ -25,6 +26,15 @@ SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 def article_path(post):
     return f"/insights/{post['slug']}"
+
+
+def version_shared_assets(source):
+    """Refresh browser caches when shared CSS/JS change during a manual release."""
+    for name in ("style.css", "script.js"):
+        version = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:12]
+        pattern = rf'((?:href|src)="/?{re.escape(name)})(?:\?v=[a-f0-9]+)?(")'
+        source = re.sub(pattern, lambda match: f'{match[1]}?v={version}{match[2]}', source)
+    return source
 
 
 def absolute_asset(path):
@@ -142,7 +152,7 @@ def render_article(post, template, header, footer):
         "schema": json.dumps(schema, ensure_ascii=False, indent=6).replace("<", "\\u003c"),
         "shareUrl": "https://www.linkedin.com/sharing/share-offsite/?url=" + quote(post["canonicalUrl"], safe=""),
     })
-    return template.substitute(values)
+    return version_shared_assets(template.substitute(values))
 
 
 def render_listing(posts):
@@ -207,8 +217,11 @@ def build(check=False):
                for post in posts}
     before, rest = listing.split(LIST_START)
     _, after = rest.split(LIST_END)
-    outputs[ROOT / "insights.html"] = before + LIST_START + "\n" + render_listing(posts) + "\n          " + LIST_END + after
+    outputs[ROOT / "insights.html"] = version_shared_assets(before + LIST_START + "\n" + render_listing(posts) + "\n          " + LIST_END + after)
     outputs[ROOT / "sitemap.xml"] = render_sitemap(posts, (ROOT / "sitemap.xml").read_text(encoding="utf-8"))
+    for path in ROOT.glob("*.html"):
+        if path.name != "insights.html":
+            outputs[path] = version_shared_assets(path.read_text(encoding="utf-8"))
     stale = []
     for path, content in outputs.items():
         if not path.exists() or path.read_text(encoding="utf-8") != content:
