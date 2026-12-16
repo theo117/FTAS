@@ -1,5 +1,46 @@
 [
   {
+    "id": "when-does-a-loan-repayment-count",
+    "slug": "when-does-a-loan-repayment-count",
+    "type": "Latest insight",
+    "category": "Embedded Lending",
+    "date": "2026-12-16",
+    "author": "Financial Technology Advisory Services (FTAS)",
+    "title": "When does a loan repayment count? Payment orchestration in embedded lending",
+    "excerpt": "Explore how payment orchestration in embedded lending connects repayment processing, loan balances, reconciliation and scheduled collections.",
+    "image": "/assets/fintech-advisory-visual.png",
+    "imageAlt": "FTAS financial technology advisory visual with payment networks and banking controls",
+    "seoTitle": "When Does a Loan Repayment Count? | FTAS",
+    "seoDescription": "Explore how payment orchestration in embedded lending connects repayment processing, loan balances, reconciliation and scheduled collections.",
+    "canonicalUrl": "https://fintechadv.teodordev.co.za/articles/when-does-a-loan-repayment-count.html",
+    "body": [
+      "A small business submits a R5,000 loan repayment through the same platform it used to apply for funding. The payment provider acknowledges the instruction. The next morning, the platform still shows the original outstanding balance and sends a payment reminder.",
+      "The customer has a confirmation and a reminder. What they still need to know is whether the repayment has been credited to their loan and whether their next scheduled collection will go ahead.",
+      {
+        "type": "heading",
+        "text": "The payment route is only the beginning"
+      },
+      "Payment orchestration often starts with a routing question. Which provider or payment method should handle this transaction? In embedded lending, the work continues after the provider responds.",
+      "The provider’s response might confirm that it received the instruction, that the payment was authorised or that funds settled. The lender needs to define which event allows it to credit the loan account. The repayment then needs to be matched to the right loan and applied according to the lending terms. The platform needs to show the updated balance, and finance needs to reconcile the loan posting against the funds received.",
+      "Each step answers a different question. A single “successful” label can leave the customer unsure whether the repayment is still processing or has already reduced what they owe.",
+      {
+        "type": "heading",
+        "text": "What happens to the next collection?"
+      },
+      "Suppose the R5,000 is a partial repayment, and another collection is already scheduled. Should that collection go ahead as planned? Can the amount be adjusted, or can the collection be held while the repayment is matched?",
+      "The answer depends on the loan terms, the applicable mandate or payment rules, the confirmed payment status, and the deadline for changing the collection instruction.",
+      "The lender, payment provider, platform and operations teams need to agree which record governs each decision, how they will trace the payment across systems, and who will act if a reference is missing or confirmation is delayed. The platform should also tell the customer what it can verify at that point, including whether the next collection is still scheduled.",
+      {
+        "type": "heading",
+        "text": "Design and Test the repayment journey before launch"
+      },
+      "Walk one repayment through the entire journey with your banking, technology, and operations teams. Start with the payment instruction and trace it through to the updated loan balance, the reconciliation of funds received, and the decision on the next collection. Then repeat the exercise with a partial repayment, a duplicate confirmation, and a missing payment reference.",
+      "For the customer, the outcome is simple. They can see what they paid, what they still owe, and what will happen next.",
+      "Financial Technology Advisory Services (FTAS) helps lenders, fintechs and their banking and technology partners design repayment workflows, define reconciliation controls and assign responsibility when a payment falls outside the expected flow.",
+      "Planning an embedded lending pilot or reviewing a live repayment process? Contact FTAS to discuss where payments, loan balances and collections need to connect."
+    ]
+  },
+  {
     "slug": "fintech-bank-partnerships-before-launch",
     "type": "Featured insight",
     "category": "Regulatory readiness",

@@ -1,6 +1,12 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/insights/:slug",
+      "destination": "/articles/:slug"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
