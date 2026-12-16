@@ -115,6 +115,16 @@ For an isolated local Apache preview on Debian/Ubuntu:
 python3 tests/preview_apache.py
 ```
 
+In VS Code, use **Terminal > Run Task > FTAS: Start Apache preview** to run the
+same command in a dedicated terminal. Keep that terminal running while viewing
+the site at `http://127.0.0.1:4173/`. The Insights listing is at
+`http://127.0.0.1:4173/insights`.
+
+The Live Server extension on port 5500 does not apply Apache `.htaccess` rules.
+Use the Apache preview for the extensionless page and article URLs. If the
+browser cannot connect to port 4173 after closing or restarting the editor,
+start the preview task again.
+
 In another terminal, with Google Chrome installed and Node 22+:
 
 ```bash
