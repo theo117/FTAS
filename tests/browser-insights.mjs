@@ -1,4 +1,4 @@
-// Run against an Apache/LiteSpeed preview with the site's clean URL rules.
+// Run against the static preview or the published GitHub Pages site.
 // Uses the installed Chrome and Node 22+, with no npm dependencies.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -7,9 +7,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
-const base = process.env.FTAS_TEST_URL || "http://127.0.0.1:4173";
-const articlePath = "/insights/when-does-a-loan-repayment-count";
-const canonical = "https://www.fintechadv.co.za" + articlePath;
+const base = process.env.FTAS_TEST_URL || "http://127.0.0.1:4175";
+const articlePath = "/articles/when-does-a-loan-repayment-count.html";
+const hostname = (await readFile(new URL("../CNAME", import.meta.url), "utf8")).trim();
+const canonical = `https://${hostname}${articlePath}`;
 const output = await mkdtemp(path.join(tmpdir(), "ftas-insights-browser-"));
 const chrome = spawn(process.env.CHROME_BIN || "google-chrome", [
   "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run",
@@ -102,7 +103,7 @@ try {
 
   const posts = await (await fetch(base + "/posts.json")).json();
   for (const post of posts) {
-    const response = await fetch(base + `/insights/${post.slug}`, { redirect: "manual" });
+    const response = await fetch(base + `/articles/${post.slug}.html`, { redirect: "manual" });
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.ok(html.includes('<meta property="og:type" content="article"'));
@@ -150,7 +151,7 @@ try {
   assert.equal(await evaluate('document.querySelector("link[rel=canonical]").href'), canonical);
   assert.equal(await evaluate('document.querySelector(".article-share").target'), "_blank");
   assert.equal(await evaluate('new URL(document.querySelector(".article-share").href).searchParams.get("url")'), canonical);
-  assert.equal(await evaluate('document.querySelector(".article-content a").getAttribute("href")'), "/contact");
+  assert.equal(await evaluate('document.querySelector(".article-content a").getAttribute("href")'), "/contact.html");
 
   await click("[data-copy-article-link]");
   await waitFor(async () => (await evaluate('document.querySelector("[data-copy-status]").textContent')) === "Article link copied.", "clipboard copy");
@@ -182,12 +183,12 @@ try {
   await click(".featured-post a");
   await waitFor(async () => evaluate(`location.pathname === ${JSON.stringify(articlePath)} && document.readyState === "complete"`), "listing link");
   await click(".article-content a");
-  await waitFor(async () => evaluate('location.pathname === "/contact" && document.readyState === "complete"'), "article contact call-to-action");
+  await waitFor(async () => evaluate('location.pathname === "/contact.html" && document.readyState === "complete"'), "article contact call-to-action");
   assert.ok(await evaluate('!!document.querySelector("#contact-form")'));
   console.log("PASS article Contact FTAS call-to-action opens the existing contact form");
 
   for (const post of posts) {
-    const destination = `/insights/${post.slug}`;
+    const destination = `/articles/${post.slug}.html`;
     for (const legacyPath of ["/post?slug=", "/post.html?slug="]) {
       await send("Page.navigate", { url: base + legacyPath + post.slug });
       await waitFor(async () => evaluate(`location.pathname === ${JSON.stringify(destination)} && document.readyState === "complete"`), `legacy link ${post.slug}`);

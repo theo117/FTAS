@@ -278,14 +278,14 @@ const renderPostPage = async () => {
       throw new Error("Post not found");
     }
 
-    window.location.replace(`/insights/${encodeURIComponent(post.slug)}`);
+    window.location.replace(`/articles/${encodeURIComponent(post.slug)}.html`);
   } catch {
     title.textContent = "Insight not found.";
     meta.textContent = "Insights";
     excerpt.textContent = "The requested FTAS insight could not be loaded.";
     body.innerHTML = `
       <p>The article may have moved or the content feed may be unavailable.</p>
-      <p><a href="/insights">Return to Insights</a></p>
+      <p><a href="/insights.html">Return to Insights</a></p>
     `;
   }
 };

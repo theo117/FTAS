@@ -14,7 +14,10 @@ from urllib.parse import quote, urlparse
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE_URL = "https://www.fintechadv.co.za"
+SITE_HOST = (ROOT / "CNAME").read_text(encoding="utf-8").strip()
+if not re.fullmatch(r"[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*\.[A-Za-z]{2,}", SITE_HOST):
+    raise ValueError("CNAME must contain the site's public hostname")
+SITE_URL = f"https://{SITE_HOST}"
 AUTHOR = "Financial Technology Advisory Services (FTAS)"
 COMPANY_LINKEDIN = "https://www.linkedin.com/company/financial-technology-advisory-services"
 DEFAULT_IMAGE = "/assets/fintech-advisory-visual.png"
@@ -25,7 +28,7 @@ SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
 def article_path(post):
-    return f"/insights/{post['slug']}"
+    return f"/articles/{post['slug']}.html"
 
 
 def version_shared_assets(source):
@@ -35,6 +38,18 @@ def version_shared_assets(source):
         pattern = rf'((?:href|src)="/?{re.escape(name)})(?:\?v=[a-f0-9]+)?(")'
         source = re.sub(pattern, lambda match: f'{match[1]}?v={version}{match[2]}', source)
     return source
+
+
+def update_page_metadata(source):
+    """Keep public metadata aligned with the hostname configured for Pages."""
+    match = re.search(r"<head>.*?</head>", source, re.DOTALL)
+    if not match:
+        return source
+    head = match[0]
+    canonical = re.search(r'<link\s+rel="canonical"\s+href="(https://[^/\"]+)', head)
+    if canonical:
+        head = head.replace(canonical[1], SITE_URL)
+    return source[:match.start()] + head + source[match.end():]
 
 
 def absolute_asset(path):
@@ -105,7 +120,7 @@ def render_body(post):
         text = block if isinstance(block, str) else block["text"]
         content = escape(text)
         if kind == "paragraph":
-            content = content.replace("Contact FTAS", '<a href="/contact">Contact FTAS</a>')
+            content = content.replace("Contact FTAS", '<a href="/contact.html">Contact FTAS</a>')
         tag = "h2" if kind == "heading" else "p"
         blocks.append(f"            <{tag}>{content}</{tag}>")
     return "\n".join(blocks)
@@ -192,11 +207,13 @@ def render_sitemap(posts, source):
     for entry in list(root):
         location = entry.findtext(tag("loc"), "")
         path = urlparse(location).path
-        if path in ("/post", "/post.html") or path.startswith("/insights/"):
+        if path in ("/post", "/post.html") or path.startswith(("/insights/", "/articles/")):
             root.remove(entry)
-        elif path == "/insights":
-            entry.find(tag("lastmod")).text = max(
-                entry.findtext(tag("lastmod"), ""), posts[0]["date"])
+        else:
+            entry.find(tag("loc")).text = SITE_URL + path
+            if path == "/insights":
+                entry.find(tag("lastmod")).text = max(
+                    entry.findtext(tag("lastmod"), ""), posts[0]["date"])
     for post in posts:
         entry = ET.SubElement(root, tag("url"))
         for key, value in (("loc", post["canonicalUrl"]), ("lastmod", post["date"]),
@@ -217,11 +234,14 @@ def build(check=False):
                for post in posts}
     before, rest = listing.split(LIST_START)
     _, after = rest.split(LIST_END)
-    outputs[ROOT / "insights.html"] = version_shared_assets(before + LIST_START + "\n" + render_listing(posts) + "\n          " + LIST_END + after)
+    outputs[ROOT / "insights.html"] = version_shared_assets(update_page_metadata(before + LIST_START + "\n" + render_listing(posts) + "\n          " + LIST_END + after))
     outputs[ROOT / "sitemap.xml"] = render_sitemap(posts, (ROOT / "sitemap.xml").read_text(encoding="utf-8"))
     for path in ROOT.glob("*.html"):
         if path.name != "insights.html":
-            outputs[path] = version_shared_assets(path.read_text(encoding="utf-8"))
+            outputs[path] = version_shared_assets(update_page_metadata(path.read_text(encoding="utf-8")))
+    robots_path = ROOT / "robots.txt"
+    outputs[robots_path] = re.sub(r"(?m)^Sitemap: .*$", f"Sitemap: {SITE_URL}/sitemap.xml",
+                                 robots_path.read_text(encoding="utf-8"))
     stale = []
     for path, content in outputs.items():
         if not path.exists() or path.read_text(encoding="utf-8") != content:

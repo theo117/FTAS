@@ -1,0 +1,9 @@
+# Keep development files and old upload packages out of the Pages website.
+exclude:
+  - scripts
+  - templates
+  - tests
+  - README.md
+  - FTAS-Afrihost-Update
+  - FTAS-Afrihost-Update.zip
+  - vercel.json

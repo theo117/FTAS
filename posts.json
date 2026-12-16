@@ -4,7 +4,7 @@
     "slug": "when-does-a-loan-repayment-count",
     "type": "Latest insight",
     "category": "Embedded Lending",
-    "date": "2026-12-13",
+    "date": "2026-12-16",
     "author": "Financial Technology Advisory Services (FTAS)",
     "title": "When does a loan repayment count? Payment orchestration in embedded lending",
     "excerpt": "Explore how payment orchestration in embedded lending connects repayment processing, loan balances, reconciliation and scheduled collections.",
@@ -12,7 +12,7 @@
     "imageAlt": "FTAS financial technology advisory visual with payment networks and banking controls",
     "seoTitle": "When Does a Loan Repayment Count? | FTAS",
     "seoDescription": "Explore how payment orchestration in embedded lending connects repayment processing, loan balances, reconciliation and scheduled collections.",
-    "canonicalUrl": "https://www.fintechadv.co.za/insights/when-does-a-loan-repayment-count",
+    "canonicalUrl": "https://fintechadv.teodordev.co.za/articles/when-does-a-loan-repayment-count.html",
     "body": [
       "A small business submits a R5,000 loan repayment through the same platform it used to apply for funding. The payment provider acknowledges the instruction. The next morning, the platform still shows the original outstanding balance and sends a payment reminder.",
       "The customer has a confirmation and a reminder. What they still need to know is whether the repayment has been credited to their loan and whether their next scheduled collection will go ahead.",

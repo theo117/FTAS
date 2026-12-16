@@ -68,6 +68,17 @@ class InsightsTests(unittest.TestCase):
                     with self.subTest(file=path.name, asset=name):
                         self.assertEqual(parse_qs(url.query), {"v": [versions[name]]})
 
+    def test_public_metadata_uses_the_live_hostname(self):
+        self.assertEqual(build.SITE_URL, "https://" + (ROOT / "CNAME").read_text().strip())
+        for path in [*ROOT.glob("*.html"), *ROOT.glob("articles/*.html")]:
+            for tag, attrs in Document(path.read_text()).elements:
+                value = attrs.get("href") if tag == "link" and attrs.get("rel") == "canonical" else (
+                    attrs.get("content") if tag == "meta" and attrs.get("property") in ("og:url", "og:image") else None)
+                if value:
+                    with self.subTest(file=path.name, value=value):
+                        self.assertEqual(urlparse(value).netloc, urlparse(build.SITE_URL).netloc)
+        self.assertIn(f"Sitemap: {build.SITE_URL}/sitemap.xml", (ROOT / "robots.txt").read_text())
+
     def test_approved_article_wording_and_reading_time(self):
         post = next(post for post in self.posts if post["slug"] == SLUG)
         contents = "\n\n".join([post["title"], *(block if isinstance(block, str) else block["text"] for block in post["body"])])
@@ -79,7 +90,7 @@ class InsightsTests(unittest.TestCase):
         rendered = "\n\n".join("".join(Document(block).text) for block in re.findall(r'<(?:p|h2)>(.*?)</(?:p|h2)>', body, re.DOTALL))
         self.assertEqual(rendered, "\n\n".join(contents.split("\n\n")[1:]))
         self.assertEqual(body.count("<h2>"), 3)
-        self.assertIn('<a href="/contact">Contact FTAS</a>', body)
+        self.assertIn('<a href="/contact.html">Contact FTAS</a>', body)
 
     def test_initial_html_metadata_and_sharing_for_every_article(self):
         for post in self.posts:
@@ -118,9 +129,9 @@ class InsightsTests(unittest.TestCase):
     def test_latest_article_and_sitemap(self):
         listing = (ROOT / "insights.html").read_text()
         links = [attrs["href"] for tag, attrs in Document(listing).elements
-                 if tag == "a" and attrs.get("href", "").startswith("/insights/")]
+                 if tag == "a" and attrs.get("href", "").startswith("/articles/")]
         self.assertEqual(links, [build.article_path(post) for post in self.posts])
-        self.assertIn("/insights/" + SLUG, links)
+        self.assertIn("/articles/" + SLUG + ".html", links)
         for post in self.posts:
             self.assertIn(f'<time datetime="{post["date"]}">{post["displayDate"]}</time>', listing)
         root = ET.fromstring((ROOT / "sitemap.xml").read_text())

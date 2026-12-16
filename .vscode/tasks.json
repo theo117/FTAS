@@ -2,6 +2,15 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "FTAS: Start static preview",
+      "type": "process",
+      "command": "python3",
+      "args": ["tests/preview_static.py"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
       "label": "FTAS: Start Apache preview",
       "type": "process",
       "command": "python3",
